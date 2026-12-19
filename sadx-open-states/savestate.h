@@ -57,7 +57,7 @@ struct SaveStateData
 	uint8_t PLAYER_STATUS_LAST_POS[0xC];
 	int32_t VIEW_ANGLE;
 	int32_t PERSPECTIVE_VALUE;
-	int32_t FREE_CAMERA_MODE;
+	uint32_t FREE_CAMERA_MODE;
 	uint8_t FREE_CAM_WORK[0x6C];
 	int32_t CAMERA_MODE;
 	uint8_t CHASE_BUFFER[0x258];
