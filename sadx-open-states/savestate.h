@@ -29,6 +29,8 @@ struct SaveStateData
 	char TIME_SECONDS;
 	char TIME_MINUTES;
 
+	short PAUSE_ENABLED;
+
 	char ACTION;
 	char NEXT_ACTION;
 	char UNKNOWN_ENTITY_DATA1;
@@ -37,10 +39,29 @@ struct SaveStateData
 
 	PartialAnimThing ANIMATION_DATA;
 
-	uint32_t FREECAM_XROT; 
-	uint32_t FREECAM_YROT;
-	NJS_VECTOR CAMERA_POSITION;
-	Rotation3 CAMERA_ROTATION;
+	char PLAYER_FRAME;
+	uint8_t POS_HISTORY[0x6000];
+	uint8_t ANG_HISTORY[0x6000];
+
+	uint8_t CAMERA_TWP[sizeof(taskwk)];
+	uint8_t CAMERA_STRUCT_THING[sizeof(taskwk)];
+	uint8_t CAMERA_CONTROL_WORK[sizeof(_camcontwk)];
+	uint8_t CAMERA_SYSTEM_WORK[sizeof(_CameraSystemWork)];
+	uint8_t CAMERA_PARAM[0x24];
+	uint8_t EXTERN_CAMERA_PARAM[0x24];
+	uint8_t OBJ_ADJUST_PARAM[0x18];
+	int32_t CAMERA_TIMER;
+	int32_t EVENT_RELEASE_TIMER;
+	uint8_t CAMERA_LAST_POSITION[0xC];
+	uint8_t CAMERA_POSITION_DELTA[0xC];
+	uint8_t PLAYER_STATUS_LAST_POS[0xC];
+	int32_t VIEW_ANGLE;
+	int32_t PERSPECTIVE_VALUE;
+	int32_t FREE_CAMERA_MODE;
+	uint8_t FREE_CAM_WORK[0x6C];
+	int32_t CAMERA_MODE;
+	uint8_t CHASE_BUFFER[0x258];
+	uint8_t CAMERA_MODE_WORK[0x25C];
 
 	int CURRENT_ACT;
 	int16_t CURRENT_LEVEL;
@@ -58,6 +79,7 @@ public:
 
 	void Save();
 	void Load();
+	void ResetGameInfo();
 	
 };
 

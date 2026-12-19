@@ -48,9 +48,7 @@ void DeserialiseStates(std::string filepath, SaveState* states)
 	PrintDebug("%d\n", states[0].data.NEXT_ACTION);
 	PrintDebug("%d\n", states[0].data.STATUS);
 	PrintDebug("%d\n", states[0].data.INVULNERABLE_TIME);
-	PrintDebug("%d\n", states[0].data.FREECAM_XROT);
-	PrintDebug("%d\n", states[0].data.FREECAM_YROT);
-	PrintDebug("%f\n", states[0].data.CAMERA_POSITION.x);
+
 	PrintDebug("%d\n", states[0].data.CURRENT_LEVEL);
 	PrintDebug("%d\n", states[0].data.CURRENT_ACT);
 	PrintDebug("%d\n", states[0].data.CURRENT_CHARACTER);
