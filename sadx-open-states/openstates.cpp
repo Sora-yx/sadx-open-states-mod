@@ -3,10 +3,9 @@
 
 #include <cstdlib>
 #include <string>
+#include "FunctionHook.h"
 
 NJS_VECTOR PositionLockTEST = {88,0,1500};
-
-static char* InjectNewMem;
 
 static SaveState SaveStates[10] = { SaveState() };
 static int CurrentSaveState = 0;
@@ -18,6 +17,18 @@ bool shouldLoad = false;
 void DeserialiseStates(std::string filepath, SaveState* states);
 void SerialiseStates(SaveState* states);
 
+FunctionHook<void, task*> TimedMusicChange_h((intptr_t)TimedMusicChange);
+
+void TimedMusicChange_r(task* tp)
+{
+	if (shouldLoad)
+	{
+		DestroyTask(tp);
+		return;
+	}
+
+	TimedMusicChange_h.Original(tp);
+}
 
 extern "C"
 {
@@ -28,7 +39,7 @@ extern "C"
 		//DeserialiseStates(std::string(path) + "\\save.states", SaveStates);
 
 		PrintDebug("Current save slot: %d\n",CurrentSaveState);
-
+		TimedMusicChange_h.Hook(TimedMusicChange_r);
 	}
 
 	// Executed every running frame of SADX
