@@ -130,7 +130,7 @@ extern "C"
 		else if (ControllerPointers[0]->PressedButtons & Buttons_Up)
 		{
 			CurrentSaveState++;
-			savestateMessageTimer = 
+
 		}
 		else if (ControllerPointers[0]->PressedButtons & Buttons_Down)
 		{
