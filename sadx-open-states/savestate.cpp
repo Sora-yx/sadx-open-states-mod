@@ -6,6 +6,55 @@ SaveState::SaveState()
 	initialised = false;
 }
 
+static void DestroyMostTasks()
+{
+	for (int i = 0; i < 7; i++)
+	{
+		task* tp = (task*)ObjectListThing[i];
+
+		while (tp)
+		{
+			task* next = tp->next;
+
+			if (tp->exec && (ObjectMaster*)tp != SoundManager_ptr) // we want to keep music
+			{
+				DestroyTask(tp);
+			}
+
+			tp = next;
+		}
+	}
+}
+
+void ActionEnd()
+{
+	dsStop_all();
+	sub_401590();
+	DestroyMostTasks();
+	ClearSpriteTable();
+	pdVibMxStop(0);
+}
+
+// for better load state, we can call what the game does when you restart a level
+// this allows objects to reset properly 
+void SaveState::ResetGameInfo()
+{
+	ActionEnd();
+	GameInit();
+	LoadSetFlags();
+}
+
+
+void SaveState::LoadSetFlags()
+{
+	for (int i = 0; i < numStatusEntry; i++)
+	{
+		objStatusEntry[i].scCount = data.SET_STATUS[i].count;
+		objStatusEntry[i].scUserFlag = data.SET_STATUS[i].userFlag;
+		objStatusEntry[i].ssCondition = data.SET_STATUS[i].condition;
+	}
+}
+
 void SaveState::Save()
 {
 	data.POSITION = EntityData1Ptrs[0]->Position;
@@ -58,6 +107,15 @@ void SaveState::Save()
 	AnimThing tempAnimData = CharObj2Ptrs[0]->AnimationThing;
 	memcpy(&(data.ANIMATION_DATA), &tempAnimData, sizeof(PartialAnimThing));
 
+	data.NUM_STATUS_ENTRY = numStatusEntry;
+
+	for (int i = 0; i < numStatusEntry; i++)
+	{
+		data.SET_STATUS[i].count = objStatusEntry[i].scCount;
+		data.SET_STATUS[i].userFlag = objStatusEntry[i].scUserFlag;
+		data.SET_STATUS[i].condition = objStatusEntry[i].ssCondition & ~(0x1 | 0x2 | 0x4000);
+	}
+
 	PrintDebug("%f\n", data.POSITION.x);
 	PrintDebug("%d\n", data.ROTATION.y);
 	PrintDebug("%f\n", data.SPEED.y);
@@ -73,45 +131,6 @@ void SaveState::Save()
 	PrintDebug("%d\n", data.CURRENT_ACT);
 	PrintDebug("%d\n", data.CURRENT_CHARACTER);
 	PrintDebug("%d\n", data.ANIMATION_DATA.Frame);
-}
-
-static void DestroyMostTasks()
-{
-	for (int i = 0; i < 7; i++)
-	{
-		task* tp = (task*)ObjectListThing[i];
-
-		while (tp)
-		{
-			task* next = tp->next;
-
-			if (tp->exec && (ObjectMaster*)tp != SoundManager_ptr) // we want to keep music
-			{
-				DestroyTask(tp);
-			}
-
-			tp = next;
-		}
-	}
-}
-
-void ActionEnd()
-{
-	dsStop_all();
-	sub_401590();
-	DestroyMostTasks();
-	ClearSpriteTable();
-	pdVibMxStop(0);
-}
-
-// for better load state, we can call what the game does when you restart a level
-// this allows objects to reset properly 
-void SaveState::ResetGameInfo()
-{
-
-	ActionEnd();
-	GameInit();
-
 }
 
 void SaveState::Load()

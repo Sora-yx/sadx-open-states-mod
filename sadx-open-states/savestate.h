@@ -15,6 +15,13 @@ struct PartialAnimThing
 	int dword14;
 };
 
+struct SetData
+{
+	int8_t count;
+	int8_t userFlag;
+	int16_t condition;
+};
+
 struct SaveStateData
 {
 	NJS_VECTOR POSITION;
@@ -66,6 +73,9 @@ struct SaveStateData
 	int CURRENT_ACT;
 	int16_t CURRENT_LEVEL;
 	short CURRENT_CHARACTER;
+
+	int16_t NUM_STATUS_ENTRY;
+	SetData SET_STATUS[1024];
 };
 #pragma pack(pop)
 
@@ -80,6 +90,7 @@ public:
 	void Save();
 	void Load();
 	void ResetGameInfo();
+	void LoadSetFlags();
 	
 };
 

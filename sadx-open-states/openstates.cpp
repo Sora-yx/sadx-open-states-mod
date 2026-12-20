@@ -19,6 +19,8 @@ void SerialiseStates(SaveState* states);
 
 FunctionHook<void, task*> TimedMusicChange_h((intptr_t)TimedMusicChange);
 
+// the game force music to re load
+// we don't need that so delete task when that happens
 void TimedMusicChange_r(task* tp)
 {
 	if (shouldLoad)
@@ -78,7 +80,6 @@ extern "C"
 			{
 				SaveStates[CurrentSaveState].ResetGameInfo();
 				shouldLoad = true;
-
 			}
 		}
 		else if (ControllerPointers[0]->PressedButtons & Buttons_Up)
