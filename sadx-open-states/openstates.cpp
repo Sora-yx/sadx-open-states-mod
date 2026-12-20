@@ -13,17 +13,19 @@ static SaveState SaveStates[slotMax] = { SaveState() };
 static int CurrentSaveState = 0;
 
 bool shouldLoad = false;
+static int timerLastSave = 0;
 
 void DeserialiseStates(std::string filepath, SaveState* states);
 void SerialiseStates(SaveState* states);
 
 FunctionHook<void, task*> TimedMusicChange_h((intptr_t)TimedMusicChange);
+FunctionHook<void> ADX_Close_h(ADX_Close);
 
 // the game force music to re load
 // we don't need that so delete task when that happens
 void TimedMusicChange_r(task* tp)
 {
-	if (shouldLoad)
+	if (shouldLoad || timerLastSave)
 	{
 		DestroyTask(tp);
 		return;
@@ -31,6 +33,17 @@ void TimedMusicChange_r(task* tp)
 
 	TimedMusicChange_h.Original(tp);
 }
+
+void ADX_Close_r()
+{
+	if (shouldLoad || timerLastSave)
+	{
+		return;
+	}
+
+	ADX_Close_h.Original();
+}
+
 
 extern "C"
 {
@@ -42,6 +55,7 @@ extern "C"
 
 		PrintDebug("Current save slot: %d\n",CurrentSaveState);
 		TimedMusicChange_h.Hook(TimedMusicChange_r);
+		ADX_Close_h.Hook(ADX_Close_r);
 	}
 
 	// Executed every running frame of SADX
@@ -66,8 +80,17 @@ extern "C"
 	// Executed before the game processes input
 	__declspec(dllexport) void __cdecl OnInput()
 	{
+
+		if (timerLastSave)
+			timerLastSave--;
+
+		if (!IsIngame() || GameState != 15)
+			return;
+
 		bool wasSlotChanged = false;
-		if (ControllerPointers[0]->PressedButtons & Buttons_Left && IsIngame() && GameState == 15)
+
+
+		if (ControllerPointers[0]->PressedButtons & Buttons_Left)
 		{
 			SaveStates[CurrentSaveState].initialised = true;
 			SaveStates[CurrentSaveState].Save();
@@ -82,9 +105,16 @@ extern "C"
 				return;
 			}
 
+			if (found_feme_nmb == 3 && CurrentCharacter == Characters_Knuckles)
+			{
+				SendTimedDebugMessage("ERROR, FAILED TO LOAD SAVE ON SLOT: %d, ALL EMERALDS FOUND!", 60, 0xFFFF0000);
+				return;
+			}
+
 			if (SaveStates[CurrentSaveState].initialised && IsIngame() && GameState == 15)
 			{
 				SaveStates[CurrentSaveState].ResetGameInfo();
+				timerLastSave = 60;
 				shouldLoad = true;
 			}
 			else

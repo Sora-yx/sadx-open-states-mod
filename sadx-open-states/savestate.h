@@ -22,6 +22,14 @@ struct SetData
 	int16_t condition;
 };
 
+struct EmeraldState
+{
+	int32_t onGame;
+	KnFragmSetStr set[3];
+	int32_t found;
+	NJS_POINT3 kimepose;
+};
+
 struct SaveStateData
 {
 	NJS_VECTOR POSITION;
@@ -75,6 +83,8 @@ struct SaveStateData
 
 	int16_t NUM_STATUS_ENTRY;
 	SetData SET_STATUS[1024];
+
+	EmeraldState KNUX_EMERALD;
 };
 #pragma pack(pop)
 
@@ -90,6 +100,7 @@ public:
 	void Load();
 	void ResetGameInfo();
 	void LoadSetFlags();
+	void LoadEmeraldData();
 	
 };
 

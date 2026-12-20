@@ -35,6 +35,17 @@ void ActionEnd()
 	pdVibMxStop(0);
 }
 
+void SaveState::LoadEmeraldData()
+{
+	if (found_feme_nmb != 3 && CurrentCharacter == Characters_Knuckles)
+	{
+		ke_ongame_flg = data.KNUX_EMERALD.onGame;
+		found_feme_nmb = data.KNUX_EMERALD.found;
+		kimepose_pos = data.KNUX_EMERALD.kimepose;
+		memcpy(fragmset_tbl, data.KNUX_EMERALD.set, sizeof(data.KNUX_EMERALD.set));
+	}
+}
+
 // for better load state, we can call what the game does when you restart a level
 // this allows objects to reset properly 
 void SaveState::ResetGameInfo()
@@ -42,6 +53,8 @@ void SaveState::ResetGameInfo()
 	ActionEnd();
 	GameInit();
 	LoadSetFlags();
+	SaveState::LoadEmeraldData();
+
 }
 
 
@@ -114,6 +127,14 @@ void SaveState::Save()
 		data.SET_STATUS[i].count = objStatusEntry[i].scCount;
 		data.SET_STATUS[i].userFlag = objStatusEntry[i].scUserFlag;
 		data.SET_STATUS[i].condition = objStatusEntry[i].ssCondition & ~(0x1 | 0x2 | 0x4000);
+	}
+
+	if (found_feme_nmb != 3 && CurrentCharacter == Characters_Knuckles)
+	{
+		data.KNUX_EMERALD.found = found_feme_nmb;
+		data.KNUX_EMERALD.kimepose = kimepose_pos;
+		data.KNUX_EMERALD.onGame = ke_ongame_flg;
+		memcpy(data.KNUX_EMERALD.set, fragmset_tbl, sizeof(data.KNUX_EMERALD.set));
 	}
 
 	PrintDebug("%f\n", data.POSITION.x);

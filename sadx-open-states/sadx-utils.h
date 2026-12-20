@@ -21,3 +21,5 @@ DataPointer(taskwk*, ccsi_camera_twp, 0x3C4AC90);
 DataArray(char, playerFrame, 0x3B36D80, 0x8);
 DataArray(uint8_t, pos_history, 0x3B3CE10, 0x6000);
 DataArray(uint8_t, ang_history, 0x3B36DF0, 0x6000);
+
+DataPointer(NJS_POINT3, kimepose_pos, 0x3C52C48);
