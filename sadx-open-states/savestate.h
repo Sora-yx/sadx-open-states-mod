@@ -26,8 +26,6 @@ struct SaveStateData
 {
 	NJS_VECTOR POSITION;
 	Rotation3 ROTATION;
-	NJS_VECTOR SPEED;
-	short HOVER_FRAMES;
 
 	int16_t RINGS;
 	char LIVES;
@@ -44,6 +42,7 @@ struct SaveStateData
 	short STATUS;
 	short INVULNERABLE_TIME;
 
+	uint8_t PARTIAL_PLAYER_WORKER[0x60];
 	PartialAnimThing ANIMATION_DATA;
 
 	char PLAYER_FRAME;

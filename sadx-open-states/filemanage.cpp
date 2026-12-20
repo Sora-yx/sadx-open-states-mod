@@ -40,8 +40,7 @@ void DeserialiseStates(std::string filepath, SaveState* states)
 	}
 	PrintDebug("%f\n", states[0].data.POSITION.x);
 	PrintDebug("%d\n", states[0].data.ROTATION.y);
-	PrintDebug("%f\n", states[0].data.SPEED.y);
-	PrintDebug("%d\n", states[0].data.HOVER_FRAMES);
+
 	PrintDebug("%d\n", states[0].data.LIVES);
 	PrintDebug("%d\n", states[0].data.RINGS);
 	PrintDebug("%d\n", states[0].data.ACTION);
@@ -52,7 +51,6 @@ void DeserialiseStates(std::string filepath, SaveState* states)
 	PrintDebug("%d\n", states[0].data.CURRENT_LEVEL);
 	PrintDebug("%d\n", states[0].data.CURRENT_ACT);
 	PrintDebug("%d\n", states[0].data.CURRENT_CHARACTER);
-	PrintDebug("%f\n", states[0].data.ANIMATION_DATA.Frame);
 }
 
 void SerialiseStates(SaveState* states)

@@ -59,8 +59,6 @@ void SaveState::Save()
 {
 	data.POSITION = EntityData1Ptrs[0]->Position;
 	data.ROTATION = EntityData1Ptrs[0]->Rotation;
-	data.SPEED = CharObj2Ptrs[0]->Speed;
-	data.HOVER_FRAMES = CharObj2Ptrs[0]->JumpTime;
 
 	data.LIVES = Lives;
 	data.RINGS = Rings;
@@ -68,6 +66,7 @@ void SaveState::Save()
 	data.TIME_FRAMES = TimeFrames;
 	data.TIME_SECONDS = TimeSeconds;
 	data.TIME_MINUTES = TimeMinutes;
+	memcpy(data.PARTIAL_PLAYER_WORKER, CharObj2Ptrs[0], 0x60);
 
 	data.ACTION = EntityData1Ptrs[0]->Action;
 	data.NEXT_ACTION = EntityData1Ptrs[0]->NextAction;
@@ -107,6 +106,7 @@ void SaveState::Save()
 	AnimThing tempAnimData = CharObj2Ptrs[0]->AnimationThing;
 	memcpy(&(data.ANIMATION_DATA), &tempAnimData, sizeof(PartialAnimThing));
 
+
 	data.NUM_STATUS_ENTRY = numStatusEntry;
 
 	for (int i = 0; i < numStatusEntry; i++)
@@ -118,8 +118,6 @@ void SaveState::Save()
 
 	PrintDebug("%f\n", data.POSITION.x);
 	PrintDebug("%d\n", data.ROTATION.y);
-	PrintDebug("%f\n", data.SPEED.y);
-	PrintDebug("%d\n", data.HOVER_FRAMES);
 	PrintDebug("%d\n", data.LIVES);
 	PrintDebug("%d\n", data.RINGS);
 	PrintDebug("%d\n", data.ACTION);
@@ -130,7 +128,6 @@ void SaveState::Save()
 	PrintDebug("%d\n", data.CURRENT_LEVEL);
 	PrintDebug("%d\n", data.CURRENT_ACT);
 	PrintDebug("%d\n", data.CURRENT_CHARACTER);
-	PrintDebug("%d\n", data.ANIMATION_DATA.Frame);
 }
 
 void SaveState::Load()
@@ -141,8 +138,6 @@ void SaveState::Load()
 
 	PositionPlayer(0, data.POSITION.x, data.POSITION.y, data.POSITION.z);
 	EntityData1Ptrs[0]->Rotation = data.ROTATION;
-	CharObj2Ptrs[0]->Speed = data.SPEED;
-	CharObj2Ptrs[0]->JumpTime = data.HOVER_FRAMES;
 
 	Lives = data.LIVES;
 	Rings = data.RINGS;
@@ -186,6 +181,7 @@ void SaveState::Load()
 	ccsi_camera_twp = ccsi;
 
 	memcpy(&(CharObj2Ptrs[0]->AnimationThing), &(data.ANIMATION_DATA), sizeof(PartialAnimThing));
+	memcpy(CharObj2Ptrs[0], data.PARTIAL_PLAYER_WORKER, 0x60);
 
 	CharColliOn(p);
 }
