@@ -71,6 +71,9 @@ extern "C"
 		}
 		else if (ControllerPointers[0]->PressedButtons & Buttons_Right && !shouldLoad)
 		{
+			if (SaveStates[CurrentSaveState].data.CURRENT_LEVEL != CurrentLevel || SaveStates[CurrentSaveState].data.CURRENT_ACT != CurrentAct)
+				return;
+
 			if (SaveStates[CurrentSaveState].initialised && IsIngame() && GameState == 15)
 			{
 				SaveStates[CurrentSaveState].ResetGameInfo();
