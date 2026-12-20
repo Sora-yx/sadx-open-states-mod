@@ -93,12 +93,14 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="framework.h" />
+    <ClInclude Include="message.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="sadx-utils.h" />
     <ClInclude Include="savestate.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="filemanage.cpp" />
+    <ClCompile Include="message.cpp" />
     <ClCompile Include="openstates.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>

@@ -4,14 +4,14 @@
 #include <cstdlib>
 #include <string>
 #include "FunctionHook.h"
+#include "message.h"
 
 NJS_VECTOR PositionLockTEST = {88,0,1500};
 
-static SaveState SaveStates[10] = { SaveState() };
+const static uint8_t slotMax = 10;
+static SaveState SaveStates[slotMax] = { SaveState() };
 static int CurrentSaveState = 0;
 
-int savestateMessageTimer = 0;
-std::string savestateMessage = "";
 bool shouldLoad = false;
 
 void DeserialiseStates(std::string filepath, SaveState* states);
@@ -59,40 +59,63 @@ extern "C"
 
 
 		}
+
+		DisplayTimed_DebugMessage_OnFrames(CurrentSaveState);
 	}
 
 	// Executed before the game processes input
 	__declspec(dllexport) void __cdecl OnInput()
 	{
-
+		bool wasSlotChanged = false;
 		if (ControllerPointers[0]->PressedButtons & Buttons_Left && IsIngame() && GameState == 15)
 		{
 			SaveStates[CurrentSaveState].initialised = true;
 			SaveStates[CurrentSaveState].Save();
-
+			SendTimedDebugMessage("Saved on slot: %d", 60, 0xFF1dcf01);
 		}
 		else if (ControllerPointers[0]->PressedButtons & Buttons_Right && !shouldLoad)
 		{
+
 			if (SaveStates[CurrentSaveState].data.CURRENT_LEVEL != CurrentLevel || SaveStates[CurrentSaveState].data.CURRENT_ACT != CurrentAct)
+			{
+				SendTimedDebugMessage("ERROR, FAILED TO LOAD SAVE ON SLOT: %d, LEVEL OR ACT DON'T MATCH!", 60, 0xFFFF0000);
 				return;
+			}
 
 			if (SaveStates[CurrentSaveState].initialised && IsIngame() && GameState == 15)
 			{
 				SaveStates[CurrentSaveState].ResetGameInfo();
 				shouldLoad = true;
 			}
+			else
+			{
+				SendTimedDebugMessage("ERROR, FAILED TO LOAD SAVE ON SLOT: %d, GAMESTATE ISN'T READY YET!", 60, 0xFFFF0000);
+				return;
+			}
+
+			SendTimedDebugMessage("Loaded Save State on slot %d", 60, 0xFF29c8e1);
 		}
 		else if (ControllerPointers[0]->PressedButtons & Buttons_Up)
 		{
 			CurrentSaveState++;
-
+			wasSlotChanged = true;
 		}
 		else if (ControllerPointers[0]->PressedButtons & Buttons_Down)
 		{
 			CurrentSaveState--;
+			wasSlotChanged = true;
 		}
 
-		CurrentSaveState %= 10;
+		if (CurrentSaveState < 0)
+			CurrentSaveState = slotMax - 1;
+		else
+			CurrentSaveState %= slotMax;
+
+		if (wasSlotChanged)
+		{
+			SendTimedDebugMessage("Current Slot %d", 60, 0xFF29c8e1);
+			wasSlotChanged = false;
+		}
 	}
 
 	// Executed when the game processes input
