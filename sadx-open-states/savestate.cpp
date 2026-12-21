@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "savestate.h"
 
+extern bool isReloading;
 SaveState::SaveState()
 {
 	initialised = false;
@@ -97,6 +98,7 @@ void SaveState::LoadEmeraldData()
 // this allows objects to reset properly 
 void SaveState::ResetGameInfo()
 {
+	isReloading = true;
 	ActionEnd();
 	GameInit();
 	SaveState::LoadSetFlags();
@@ -275,6 +277,6 @@ void SaveState::Load()
 	memcpy(CharObj2Ptrs[0], data.PARTIAL_PLAYER_WORKER, 0x60);
 
 	SaveState::LoadCartData();
-
+	isReloading = false;
 	CharColliOn(p);
 }

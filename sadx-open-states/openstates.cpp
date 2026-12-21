@@ -91,7 +91,7 @@ extern "C"
 			if (SaveStates[CurrentSaveState].initialised && IsIngame() && GameState == 15)
 			{
 				SaveStates[CurrentSaveState].ResetGameInfo();
-				timerLastSave = 60;
+				timerLastSave = 30;
 				shouldLoad = true;
 			}
 			else
