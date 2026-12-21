@@ -30,6 +30,17 @@ struct EmeraldState
 	NJS_POINT3 kimepose;
 };
 
+struct CartData
+{
+	bool WasOnACart;
+	ENEMY_CART_DATA data;
+	NJS_POINT3 pos;
+	Angle3 ang;
+	Uint8 mode;
+	Sint32 colliFlag;
+	Sint16 setIndex;
+};
+
 struct SaveStateData
 {
 	NJS_VECTOR POSITION;
@@ -85,6 +96,7 @@ struct SaveStateData
 	SetData SET_STATUS[1024];
 
 	EmeraldState KNUX_EMERALD;
+	CartData CART_DATA;
 };
 #pragma pack(pop)
 
@@ -101,6 +113,7 @@ public:
 	void ResetGameInfo();
 	void LoadSetFlags();
 	void LoadEmeraldData();
+	void LoadCartData();
 	
 };
 

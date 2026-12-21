@@ -97,6 +97,7 @@
     <ClInclude Include="pch.h" />
     <ClInclude Include="sadx-utils.h" />
     <ClInclude Include="savestate.h" />
+    <ClInclude Include="tasks.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="filemanage.cpp" />
@@ -107,6 +108,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="savestate.cpp" />
+    <ClCompile Include="tasks.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

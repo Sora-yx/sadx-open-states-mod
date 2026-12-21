@@ -1,5 +1,6 @@
 #pragma once
 
+#define OBJ_CDT_ACTIVE   0x1
 
 VoidFunc(GameInit, 0x4159A0);
 VoidFunc(sub_401590, 0x401590);
@@ -23,3 +24,4 @@ DataArray(uint8_t, pos_history, 0x3B3CE10, 0x6000);
 DataArray(uint8_t, ang_history, 0x3B36DF0, 0x6000);
 
 DataPointer(NJS_POINT3, kimepose_pos, 0x3C52C48);
+DataPointer(int, ego_flag, 0x3D08EB8);

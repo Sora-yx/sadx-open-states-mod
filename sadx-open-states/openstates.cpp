@@ -5,6 +5,7 @@
 #include <string>
 #include "FunctionHook.h"
 #include "message.h"
+#include "tasks.h"
 
 NJS_VECTOR PositionLockTEST = {88,0,1500};
 
@@ -13,36 +14,10 @@ static SaveState SaveStates[slotMax] = { SaveState() };
 static int CurrentSaveState = 0;
 
 bool shouldLoad = false;
-static int timerLastSave = 0;
+int timerLastSave = 0;
 
 void DeserialiseStates(std::string filepath, SaveState* states);
 void SerialiseStates(SaveState* states);
-
-FunctionHook<void, task*> TimedMusicChange_h((intptr_t)TimedMusicChange);
-FunctionHook<void> ADX_Close_h(ADX_Close);
-
-// the game force music to re load
-// we don't need that so delete task when that happens
-void TimedMusicChange_r(task* tp)
-{
-	if (shouldLoad || timerLastSave)
-	{
-		DestroyTask(tp);
-		return;
-	}
-
-	TimedMusicChange_h.Original(tp);
-}
-
-void ADX_Close_r()
-{
-	if (shouldLoad || timerLastSave)
-	{
-		return;
-	}
-
-	ADX_Close_h.Original();
-}
 
 
 extern "C"
@@ -54,8 +29,7 @@ extern "C"
 		//DeserialiseStates(std::string(path) + "\\save.states", SaveStates);
 
 		PrintDebug("Current save slot: %d\n",CurrentSaveState);
-		TimedMusicChange_h.Hook(TimedMusicChange_r);
-		ADX_Close_h.Hook(ADX_Close_r);
+		Init_TaskPatches();
 	}
 
 	// Executed every running frame of SADX
@@ -70,8 +44,6 @@ extern "C"
 				SaveStates[CurrentSaveState].Load();
 				shouldLoad = false;
 			}
-
-
 		}
 
 		DisplayTimed_DebugMessage_OnFrames(CurrentSaveState);
@@ -98,6 +70,11 @@ extern "C"
 		}
 		else if (ControllerPointers[0]->PressedButtons & Buttons_Right && !shouldLoad)
 		{
+
+			if (SaveStates[CurrentSaveState].initialised == false)
+			{
+				return;
+			}
 
 			if (SaveStates[CurrentSaveState].data.CURRENT_LEVEL != CurrentLevel || SaveStates[CurrentSaveState].data.CURRENT_ACT != CurrentAct)
 			{

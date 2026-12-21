@@ -35,6 +35,53 @@ void ActionEnd()
 	pdVibMxStop(0);
 }
 
+void SaveState::LoadCartData()
+{
+	if (data.CART_DATA.WasOnACart)
+	{
+		// reload cart for player
+		task* cartTP = CreateElementalTask(15, 3, EnemyCart);
+		if (cartTP)
+		{
+			if (data.CART_DATA.setIndex >= 0 && data.CART_DATA.setIndex < numStatusEntry)
+			{
+				OBJ_CONDITION* ocp = &objStatusEntry[data.CART_DATA.setIndex];
+				cartTP->ocp = ocp;
+				ocp->pTask = cartTP;
+				ocp->ssCondition |= OBJ_CDT_ACTIVE;
+				ocp->unionStatus.fRangeOut = 4000100.f;
+			}
+
+			taskwk* cartTWP = cartTP->twp;
+			cartTWP->pos = data.CART_DATA.pos;
+			cartTWP->ang = data.CART_DATA.ang;
+			cartTWP->scl.y = 1;
+
+			EnemyCart(cartTP);
+
+			ENEMY_CART_DATA* enemyData = *(ENEMY_CART_DATA**)cartTP->awp;
+			if (enemyData)
+			{
+				ego_flag = 0;
+				memcpy(enemyData, &data.CART_DATA.data, sizeof(ENEMY_CART_DATA));
+
+				auto p = playertwp[0];
+				if (p)
+				{
+					enemyData->player_colli_r = p->cwp->info->a;
+					p->cwp->info->a = cci_cart[GetPlayerNumber()].a;
+				}
+
+				cartTWP->mode = data.CART_DATA.mode;
+				cartTWP->cwp->info->attr = data.CART_DATA.colliFlag;
+				taskOfPlayerOn = cartTP;
+			}
+
+		}
+	}
+}
+
+
 void SaveState::LoadEmeraldData()
 {
 	if (found_feme_nmb != 3 && CurrentCharacter == Characters_Knuckles)
@@ -52,9 +99,8 @@ void SaveState::ResetGameInfo()
 {
 	ActionEnd();
 	GameInit();
-	LoadSetFlags();
+	SaveState::LoadSetFlags();
 	SaveState::LoadEmeraldData();
-
 }
 
 
@@ -95,18 +141,18 @@ void SaveState::Save()
 	memcpy(data.CAMERA_STRUCT_THING, &CameraStructThing, sizeof(taskwk));
 	memcpy(data.CAMERA_CONTROL_WORK, &cameraControlWork, sizeof(_camcontwk));
 	memcpy(data.CAMERA_SYSTEM_WORK, &cameraSystemWork, sizeof(_CameraSystemWork));
-	memcpy(data.CAMERA_PARAM, cameraParam,  0x24);
-	memcpy(data.EXTERN_CAMERA_PARAM, externCameraParam,  0x24);
-	memcpy(data.OBJ_ADJUST_PARAM, objAdjustParam,  0x18);
+	memcpy(data.CAMERA_PARAM, cameraParam, 0x24);
+	memcpy(data.EXTERN_CAMERA_PARAM, externCameraParam, 0x24);
+	memcpy(data.OBJ_ADJUST_PARAM, objAdjustParam, 0x18);
 	data.CAMERA_TIMER = cameraTimer;
 	data.EVENT_RELEASE_TIMER = eventReleaseTimer;
 	memcpy(data.CAMERA_LAST_POSITION, &CameraLastPosition, sizeof(NJS_POINT3));
-	memcpy(data.CAMERA_POSITION_DELTA, &CameraPositionDelta,  sizeof(NJS_POINT3));
-	memcpy(data.PLAYER_STATUS_LAST_POS, &___PlayerStatus_last_pos,  sizeof(NJS_POINT3));
+	memcpy(data.CAMERA_POSITION_DELTA, &CameraPositionDelta, sizeof(NJS_POINT3));
+	memcpy(data.PLAYER_STATUS_LAST_POS, &___PlayerStatus_last_pos, sizeof(NJS_POINT3));
 	data.VIEW_ANGLE = view_angle;
 	data.PERSPECTIVE_VALUE = perspective_value;
 	data.FREE_CAMERA_MODE = free_camera_mode;
-	memcpy(data.FREE_CAM_WORK, freeCamWork,  0x6C);
+	memcpy(data.FREE_CAM_WORK, freeCamWork, 0x6C);
 	data.CAMERA_MODE = Camera_Mode;
 	memcpy(data.CHASE_BUFFER, chase_buffer, 0x258);
 	memcpy(data.CAMERA_MODE_WORK, camModeWork, 0x25C);
@@ -135,6 +181,30 @@ void SaveState::Save()
 		data.KNUX_EMERALD.kimepose = kimepose_pos;
 		data.KNUX_EMERALD.onGame = ke_ongame_flg;
 		memcpy(data.KNUX_EMERALD.set, fragmset_tbl, sizeof(data.KNUX_EMERALD.set));
+	}
+
+	data.CART_DATA.WasOnACart = false;
+	data.CART_DATA.setIndex = -1;
+
+	if (taskOfPlayerOn)
+	{
+		taskwk* cartTWP = taskOfPlayerOn->twp;
+		ENEMY_CART_DATA* enemyData = *(ENEMY_CART_DATA**)taskOfPlayerOn->awp;
+		if (enemyData)
+		{
+			memcpy(&data.CART_DATA.data, enemyData, sizeof(ENEMY_CART_DATA));
+			data.CART_DATA.pos = cartTWP->pos;
+			data.CART_DATA.ang = cartTWP->ang;
+			data.CART_DATA.mode = cartTWP->mode;
+			data.CART_DATA.colliFlag = cartTWP->cwp->info->attr;
+			data.CART_DATA.WasOnACart = taskOfPlayerOn != nullptr;
+			data.CART_DATA.setIndex = taskOfPlayerOn->ocp ? (Sint16)(taskOfPlayerOn->ocp - objStatusEntry) : -1;
+			if (data.CART_DATA.setIndex >= 0)
+			{
+				data.SET_STATUS[data.CART_DATA.setIndex].condition |= OBJ_CDT_ACTIVE;
+			}
+		}
+
 	}
 
 	PrintDebug("%f\n", data.POSITION.x);
@@ -178,7 +248,7 @@ void SaveState::Load()
 	playerFrame[0] = data.PLAYER_FRAME;
 	memcpy(pos_history, data.POS_HISTORY, 0x6000);
 	memcpy(ang_history, data.ANG_HISTORY, 0x6000);
-	
+
 	memcpy(camera_twp, data.CAMERA_TWP, sizeof(taskwk));
 	memcpy(&CameraStructThing, data.CAMERA_STRUCT_THING, sizeof(taskwk));
 	memcpy(&cameraControlWork, data.CAMERA_CONTROL_WORK, sizeof(_camcontwk));
@@ -203,6 +273,8 @@ void SaveState::Load()
 
 	memcpy(&(CharObj2Ptrs[0]->AnimationThing), &(data.ANIMATION_DATA), sizeof(PartialAnimThing));
 	memcpy(CharObj2Ptrs[0], data.PARTIAL_PLAYER_WORKER, 0x60);
+
+	SaveState::LoadCartData();
 
 	CharColliOn(p);
 }
