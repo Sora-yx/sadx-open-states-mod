@@ -38,19 +38,7 @@ void DeserialiseStates(std::string filepath, SaveState* states)
 	{
 		PrintDebug("No states file exists or couldn't be loaded.\n");
 	}
-	PrintDebug("%f\n", states[0].data.POSITION.x);
-	PrintDebug("%d\n", states[0].data.ROTATION.y);
 
-	PrintDebug("%d\n", states[0].data.LIVES);
-	PrintDebug("%d\n", states[0].data.RINGS);
-	PrintDebug("%d\n", states[0].data.ACTION);
-	PrintDebug("%d\n", states[0].data.NEXT_ACTION);
-	PrintDebug("%d\n", states[0].data.STATUS);
-	PrintDebug("%d\n", states[0].data.INVULNERABLE_TIME);
-
-	PrintDebug("%d\n", states[0].data.CURRENT_LEVEL);
-	PrintDebug("%d\n", states[0].data.CURRENT_ACT);
-	PrintDebug("%d\n", states[0].data.CURRENT_CHARACTER);
 }
 
 void SerialiseStates(SaveState* states)

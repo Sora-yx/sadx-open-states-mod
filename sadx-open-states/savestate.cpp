@@ -118,8 +118,7 @@ void SaveState::LoadSetFlags()
 
 void SaveState::Save()
 {
-	data.POSITION = EntityData1Ptrs[0]->Position;
-	data.ROTATION = EntityData1Ptrs[0]->Rotation;
+	auto p = playertwp[0];
 
 	data.LIVES = Lives;
 	data.RINGS = Rings;
@@ -127,13 +126,10 @@ void SaveState::Save()
 	data.TIME_FRAMES = TimeFrames;
 	data.TIME_SECONDS = TimeSeconds;
 	data.TIME_MINUTES = TimeMinutes;
-	memcpy(data.PARTIAL_PLAYER_WORKER, CharObj2Ptrs[0], 0x60);
 
-	data.ACTION = EntityData1Ptrs[0]->Action;
-	data.NEXT_ACTION = EntityData1Ptrs[0]->NextAction;
-	data.UNKNOWN_ENTITY_DATA1 = EntityData1Ptrs[0]->Unknown;
-	data.STATUS = EntityData1Ptrs[0]->Status;
-	data.INVULNERABLE_TIME = EntityData1Ptrs[0]->InvulnerableTime;
+	memcpy(data.PARTIAL_PLAYER_WORKER, CharObj2Ptrs[0], 0x60);
+	memcpy(data.PARTIAL_PLAYER_TASKWK, p, sizeof(data.PARTIAL_PLAYER_TASKWK));
+	memcpy(data.PLAYER_MTNWK2, &playermwp[0]->spd, sizeof(data.PLAYER_MTNWK2));
 
 	data.PLAYER_FRAME = playerFrame[0];
 	memcpy(data.POS_HISTORY, pos_history, 0x6000);
@@ -166,7 +162,6 @@ void SaveState::Save()
 
 	AnimThing tempAnimData = CharObj2Ptrs[0]->AnimationThing;
 	memcpy(&(data.ANIMATION_DATA), &tempAnimData, sizeof(PartialAnimThing));
-
 
 	data.NUM_STATUS_ENTRY = numStatusEntry;
 
@@ -209,28 +204,20 @@ void SaveState::Save()
 
 	}
 
-	PrintDebug("%f\n", data.POSITION.x);
-	PrintDebug("%d\n", data.ROTATION.y);
-	PrintDebug("%d\n", data.LIVES);
-	PrintDebug("%d\n", data.RINGS);
-	PrintDebug("%d\n", data.ACTION);
-	PrintDebug("%d\n", data.NEXT_ACTION);
-	PrintDebug("%d\n", data.STATUS);
-	PrintDebug("%d\n", data.INVULNERABLE_TIME);
-
-	PrintDebug("%d\n", data.CURRENT_LEVEL);
-	PrintDebug("%d\n", data.CURRENT_ACT);
-	PrintDebug("%d\n", data.CURRENT_CHARACTER);
 }
 
 void SaveState::Load()
 {
 	auto p = playertwp[0];
+	auto charID = p->counter.b[1];
 
 	CharColliOff(p);
 
-	PositionPlayer(0, data.POSITION.x, data.POSITION.y, data.POSITION.z);
-	EntityData1Ptrs[0]->Rotation = data.ROTATION;
+	memcpy(p, data.PARTIAL_PLAYER_TASKWK, sizeof(data.PARTIAL_PLAYER_TASKWK));
+
+	playerFrame[0] = data.PLAYER_FRAME;
+	memcpy(pos_history, data.POS_HISTORY, 0x6000);
+	memcpy(ang_history, data.ANG_HISTORY, 0x6000);
 
 	Lives = data.LIVES;
 	Rings = data.RINGS;
@@ -240,16 +227,6 @@ void SaveState::Load()
 	TimeMinutes = data.TIME_MINUTES;
 
 	PauseEnabled = data.PAUSE_ENABLED;
-
-	EntityData1Ptrs[0]->Action = data.ACTION;
-	EntityData1Ptrs[0]->NextAction = data.NEXT_ACTION;
-	EntityData1Ptrs[0]->Unknown = data.UNKNOWN_ENTITY_DATA1;
-	EntityData1Ptrs[0]->Status = data.STATUS;
-	EntityData1Ptrs[0]->InvulnerableTime = data.INVULNERABLE_TIME;
-
-	playerFrame[0] = data.PLAYER_FRAME;
-	memcpy(pos_history, data.POS_HISTORY, 0x6000);
-	memcpy(ang_history, data.ANG_HISTORY, 0x6000);
 
 	memcpy(camera_twp, data.CAMERA_TWP, sizeof(taskwk));
 	memcpy(&CameraStructThing, data.CAMERA_STRUCT_THING, sizeof(taskwk));
@@ -274,9 +251,10 @@ void SaveState::Load()
 	ccsi_camera_twp = ccsi;
 
 	memcpy(&(CharObj2Ptrs[0]->AnimationThing), &(data.ANIMATION_DATA), sizeof(PartialAnimThing));
-	memcpy(CharObj2Ptrs[0], data.PARTIAL_PLAYER_WORKER, 0x60);
+	memcpy(playerpwp[0], data.PARTIAL_PLAYER_WORKER, 0x60);
+	memcpy(&playermwp[0]->spd, data.PLAYER_MTNWK2, sizeof(data.PLAYER_MTNWK2));
 
-	SaveState::LoadCartData();
+
 	isReloading = false;
 	CharColliOn(p);
 }

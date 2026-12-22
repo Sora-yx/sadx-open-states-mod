@@ -43,8 +43,7 @@ struct CartData
 
 struct SaveStateData
 {
-	NJS_VECTOR POSITION;
-	Rotation3 ROTATION;
+	uint8_t PARTIAL_PLAYER_TASKWK[0x2C]; // pos, rot, timer etc.
 
 	int16_t RINGS;
 	char LIVES;
@@ -55,14 +54,9 @@ struct SaveStateData
 
 	short PAUSE_ENABLED;
 
-	char ACTION;
-	char NEXT_ACTION;
-	char UNKNOWN_ENTITY_DATA1;
-	short STATUS;
-	short INVULNERABLE_TIME;
-
 	uint8_t PARTIAL_PLAYER_WORKER[0x60];
 	PartialAnimThing ANIMATION_DATA;
+	uint8_t PLAYER_MTNWK2[sizeof(motionwk2) - offsetof(motionwk2, spd)]; // we don't want to copy the union which has dead pointer
 
 	char PLAYER_FRAME;
 	uint8_t POS_HISTORY[0x6000];
